@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia Prático Mão na Massa: Agente com Memória e Contexto Corporativo (MCP)</title>
+<style>
+  :root{
+    --bg:#f4f5fb;
+    --surface:#ffffff;
+    --surface-2:#f8fafc;
+    --ink:#0f172a;
+    --ink-soft:#334155;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --primary:#4f46e5;
+    --primary-dark:#4338ca;
+    --primary-soft:#eef2ff;
+    --accent:#0d9488;
+    --accent-soft:#ccfbf1;
+    --warn:#b45309;
+    --warn-soft:#fef3c7;
+    --danger:#b91c1c;
+    --code-bg:#0f172a;
+    --code-ink:#e2e8f0;
+    --code-comment:#64748b;
+    --code-key:#f0abfc;
+    --code-str:#86efac;
+    --code-num:#fde68a;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06);
+    --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:120px}
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.6;
+    font-size:clamp(15px, 1.05vw + 0.6rem, 17px);
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 clamp(14px,3vw,28px)}
+
+  /* ---------- Header ---------- */
+  header.hero{
+    background:linear-gradient(135deg,#4f46e5 0%, #6d28d9 55%, #0d9488 100%);
+    color:#fff;
+    padding:clamp(22px,4vw,38px) 0 clamp(18px,3vw,30px);
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::after{
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(800px 200px at 20% -20%, rgba(255,255,255,.18), transparent),
+               radial-gradient(600px 200px at 100% 120%, rgba(13,148,136,.35), transparent);
+    pointer-events:none;
+  }
+  header.hero .wrap{position:relative;z-index:1}
+  header.hero h1{
+    margin:0 0 6px;
+    font-size:clamp(1.5rem, 3.2vw, 2.4rem);
+    line-height:1.2;
+    letter-spacing:-.01em;
+    text-shadow:0 1px 2px rgba(0,0,0,.15);
+  }
+  header.hero .subtitle{
+    margin:0;
+    font-size:clamp(.85rem,1.6vw,1.02rem);
+    opacity:.95;
+    font-weight:500;
+    max-width:70ch;
+  }
+  .badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28);
+    color:#fff;
+    padding:5px 11px;border-radius:999px;
+    font-size:.78rem;font-weight:600;
+    backdrop-filter:blur(4px);
+  }
+  .badge.warn{background:rgba(245,158,11,.95);border-color:rgba(245,158,11,1);color:#1f1300}
+
+  /* ---------- Progress bar ---------- */
+  .progress-wrap{
+    position:sticky; top:0; z-index:50;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    box-shadow:var(--shadow-sm);
+  }
+  .progress-inner{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:10px 0;
+  }
+  .progress-inner .label{font-weight:700;color:var(--ink);font-size:.92rem;white-space:nowrap}
+  .progress-track{
+    flex:1 1 220px;
+    height:12px;
+    background:var(--line);
+    border-radius:999px;
+    overflow:hidden;
+    min-width:140px;
+  }
+  .progress-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg,#4f46e5,#0d9488);
+    border-radius:999px;
+    transition:width .35s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-pct{font-weight:700;color:var(--primary-dark);font-size:.9rem;min-width:46px;text-align:right}
+  .btn-reset{
+    background:#fff;border:1px solid var(--line);
+    color:var(--danger);
+    padding:7px 13px;border-radius:8px;cursor:pointer;
+    font-weight:600;font-size:.85rem;
+    transition:all .15s;
+  }
+  .btn-reset:hover{background:#fef2f2;border-color:#fecaca}
+
+  /* ---------- Section base ---------- */
+  section{padding:clamp(20px,3vw,32px) 0}
+  section + section{border-top:1px solid var(--line)}
+  .eyebrow{
+    text-transform:uppercase;letter-spacing:.12em;font-size:.74rem;
+    color:var(--primary-dark);font-weight:800;
+  }
+  h2{
+    font-size:clamp(1.3rem,2.4vw,1.8rem);
+    margin:.2em 0 .35em;color:var(--ink);
+    letter-spacing:-.01em;line-height:1.25;
+  }
+  h3{
+    font-size:clamp(1.05rem,1.8vw,1.25rem);
+    margin:1.4em 0 .4em;color:var(--ink);
+  }
+  h4{font-size:1rem;margin:1.1em 0 .35em;color:var(--primary-dark)}
+  p{margin:.5em 0}
+  a{color:var(--primary-dark);text-decoration:none;font-weight:600}
+  a:hover{text-decoration:underline}
+  ul,ol{padding-left:1.3em}
+  li{margin:.3em 0}
+
+  /* ---------- Cronograma ---------- */
+  .cron-title{margin-bottom:10px}
+  .cron-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+  table.cron{width:100%;border-collapse:collapse;min-width:640px;background:var(--surface)}
+  table.cron th,table.cron td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:.9rem}
+  table.cron thead th{background:var(--primary-soft);color:var(--primary-dark);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+  table.cron tbody tr:hover{background:var(--surface-2)}
+  table.cron td.hora{font-weight:700;color:var(--primary-dark);white-space:nowrap;font-variant-numeric:tabular-nums}
+  table.cron td.etapa{font-weight:600}
+  table.cron td.dur{color:var(--muted);font-weight:600;white-space:nowrap}
+  table.cron a.nav{display:inline-flex;align-items:center;gap:5px;color:var(--primary-dark);font-weight:700;font-size:.82rem}
+  table.cron tr.pausa td{background:var(--warn-soft)}
+  table.cron tr.pausa td.etapa{color:var(--warn)}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:clamp(16px,2.5vw,24px);
+    margin:.9em 0;
+  }
+  .card.context{border-left:5px solid var(--primary);background:var(--primary-soft)}
+  .card.warn{border-left:5px solid var(--warn);background:var(--warn-soft)}
+  .card.tip{border-left:5px solid var(--accent);background:var(--accent-soft)}
+  .card h3:first-child, .card h4:first-child{margin-top:0}
+  .grid-2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+  /* ---------- Code blocks ---------- */
+  .code-card{
+    background:var(--code-bg);
+    border-radius:var(--radius);
+    margin:1em 0;
+    overflow:hidden;
+    box-shadow:var(--shadow-sm);
+    border:1px solid #1e293b;
+  }
+  .code-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 14px;
+    background:#1e293b;
+    color:#cbd5e1;
+    font-size:.78rem;font-weight:700;
+    border-bottom:1px solid #334155;
+  }
+  .code-head .lang{
+    display:inline-flex;align-items:center;gap:6px;
+    text-transform:uppercase;letter-spacing:.08em;font-size:.7rem;
+  }
+  .code-head .lang::before{
+    content:"";width:9px;height:9px;border-radius:2px;background:var(--accent);
+  }
+  .copy-btn{
+    background:#334155;color:#e2e8f0;border:1px solid #475569;
+    padding:5px 11px;border-radius:7px;cursor:pointer;
+    font-size:.76rem;font-weight:700;
+    transition:all .15s;
+    font-family:inherit;
+  }
+  .copy-btn:hover{background:#475569;border-color:#64748b}
+  .copy-btn.copied{background:var(--accent);color:#042f2e;border-color:var(--accent)}
+  pre.code{
+    margin:0;padding:14px 16px;
+    color:var(--code-ink);
+    font-family:"Fira Code","JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    font-size:.84rem;line-height:1.55;
+    overflow-x:auto;
+    white-space:pre;
+    tab-size:2;
+  }
+  pre.code .c{color:var(--code-comment);font-style:italic}
+  pre.code .k{color:var(--code-key)}
+  pre.code .s{color:var(--code-str)}
+  pre.code .n{color:var(--code-num)}
+
+  /* ---------- Prompt blocks (Copilot Chat) ---------- */
+  .prompt{
+    background:#1e1b4b;
+    border:1px solid #312e81;
+    border-radius:var(--radius);
+    margin:1em 0;
+    box-shadow:var(--shadow-sm);
+    overflow:hidden;
+  }
+  .prompt-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 14px;background:#312e81;color:#c7d2fe;
+    font-size:.78rem;font-weight:700;
+  }
+  .prompt-head .tag{display:inline-flex;align-items:center;gap:6px;letter-spacing:.06em;text-transform:uppercase;font-size:.7rem}
+  .prompt-head .tag::before{content:"✦";color:#fbbf24}
+  .prompt pre{margin:0;padding:14px 16px;color:#e0e7ff;font-family:inherit;font-size:.85rem;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+
+  /* ---------- Checklist ---------- */
+  .checklist{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:clamp(14px,2vw,20px);
+    margin:1em 0;
+    box-shadow:var(--shadow-sm);
+  }
+  .checklist-title{
+    display:flex;align-items:center;gap:8px;
+    font-weight:800;color:var(--primary-dark);
+    margin:0 0 10px;font-size:.92rem;text-transform:uppercase;letter-spacing:.06em;
+  }
+  .checklist-title::before{content:"☑";font-size:1.05rem}
+  .check-item{
+    display:flex;align-items:flex-start;gap:11px;
+    padding:9px 11px;border-radius:8px;
+    transition:background .15s;
+    cursor:pointer;
+  }
+  .check-item:hover{background:var(--surface-2)}
+  .check-item input[type=checkbox]{
+    appearance:none;-webkit-appearance:none;
+    width:20px;height:20px;flex:0 0 20px;
+    border:2px solid #cbd5e1;border-radius:6px;
+    cursor:pointer;position:relative;
+    background:#fff;
+    margin-top:1px;
+    transition:all .15s;
+  }
+  .check-item input[type=checkbox]:checked{
+    background:linear-gradient(135deg,#4f46e5,#0d9488);
+    border-color:transparent;
+  }
+  .check-item input[type=checkbox]:checked::after{
+    content:"✓";color:#fff;font-weight:900;font-size:.8rem;
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  }
+  .check-item label{
+    flex:1;cursor:pointer;color:var(--ink-soft);font-size:.92rem;line-height:1.5;
+    transition:color .15s;
+  }
+  .check-item input[type=checkbox]:checked + label{
+    color:var(--muted);text-decoration:line-through;text-decoration-color:#cbd5e1;
+  }
+  .check-stage-summary{
+    margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);
+    font-size:.8rem;color:var(--muted);font-weight:600;
+  }
+
+  /* ---------- Stage anchor / header band ---------- */
+  .stage-band{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    color:#fff;
+    padding:14px 18px;border-radius:var(--radius);
+    margin:1.2em 0 .8em;
+    box-shadow:var(--shadow);
+  }
+  .stage-band .num{
+    flex:0 0 auto;
+    width:42px;height:42px;border-radius:12px;
+    background:rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:1.15rem;
+    border:1px solid rgba(255,255,255,.3);
+  }
+  .stage-band .meta{flex:1;min-width:200px}
+  .stage-band .meta .t{font-weight:800;font-size:clamp(1rem,2vw,1.25rem);line-height:1.2}
+  .stage-band .meta .h{font-size:.8rem;opacity:.92;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+  .stage-band.pausa{background:linear-gradient(135deg,#b45309,#92400e)}
+
+  .anchor{scroll-margin-top:120px}
+
+  /* ---------- Inline code ---------- */
+  code.inl{
+    background:var(--primary-soft);color:var(--primary-dark);
+    padding:2px 6px;border-radius:5px;font-family:"Fira Code",Consolas,monospace;
+    font-size:.85em;font-weight:600;
+  }
+
+  /* ---------- Footnotes / closing ---------- */
+  .note-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .note-list .item{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.86rem}
+  .note-list .item b{color:var(--primary-dark)}
+
+  footer.site{
+    background:var(--ink);color:#cbd5e1;
+    padding:22px 0;margin-top:24px;
+    font-size:.84rem;text-align:center;
+  }
+  footer.site .wrap{display:flex;flex-direction:column;gap:6px;align-items:center}
+
+  /* ---------- Mobile tweaks ---------- */
+  @media (max-width:640px){
+    .stage-band .num{width:38px;height:38px;font-size:1rem}
+    .progress-inner{gap:10px}
+    .progress-inner .label{font-size:.82rem}
+    .btn-reset{width:100%;text-align:center}
+    .code-head,.prompt-head{flex-wrap:wrap}
+    pre.code{font-size:.78rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap">
+    <h1>Mão na Massa: Agente com Memória e Contexto Corporativo (MCP)</h1>
+    <p class="subtitle">Aula 03 — Prática Guiada no VS Code (20h00 às 21h45 | 105 min) • Conexão com o TCC Copiloto Corporativo</p>
+    <div class="badge-row">
+      <span class="badge">🎓 IA Generativa Aplicada ao Desenvolvimento</span>
+      <span class="badge">🛠️ VS Code + GitHub Copilot Chat</span>
+      <span class="badge">📦 @modelcontextprotocol/server-memory</span>
+      <span class="badge warn">📅 Entrega TCC: 31 de janeiro</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ PROGRESS BAR ============ -->
+<div class="progress-wrap">
+  <div class="wrap">
+    <div class="progress-inner">
+      <span class="label">Progresso:</span>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+      <span class="progress-pct" id="progPct">0%</span>
+      <span class="label" id="progText" style="color:var(--muted);font-weight:600">0 de 0 tarefas</span>
+      <button class="btn-reset" id="btnReset" type="button" aria-label="Resetar todo o progresso">↺ Resetar progresso</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ============ CONTEXTO INICIAL ============ -->
+  <section id="contexto" class="anchor">
+    <span class="eyebrow">Antes de começar</span>
+    <h2>Card de Contexto Inicial</h2>
+
+    <div class="card context">
+      <h3>📋 Como esta aula funciona</h3>
+      <p><strong>Formato:</strong> Individual ou em duplas — preferencialmente já com a dupla formada e o tema do <strong>Copiloto Corporativo</strong> (TCC) escolhido. Cada dupla trabalhará sobre o próprio repositório, e o resultado de hoje entrará diretamente como anexo técnico da entrega final de <strong>31 de janeiro</strong>.</p>
+      <p><strong>Objetivo geral:</strong> montar um ambiente no VS Code em que o agente <em>lembra</em> as decisões arquiteturais do projeto entre sessões (memória persistente via MCP) e <em>interage</em> com uma API local em Node.js + Express ou com uma base de conhecimento, devolvendo respostas contextualizadas pelo histórico do TCC — e não apenas pelo prompt da vez.</p>
+      <p><strong>O que você vai ter ao final dos 105 minutos:</strong> um servidor Memory MCP configurado, um arquivo <code class="inl">DECISOES.md</code> alimentado pela dupla, uma API Express mínima consultável pelo agente, e um commit limpo (sem segredos) pronto para o GitHub. Esse conjunto vira a espinha dorsal técnica do Copiloto Corporativo.</p>
+    </div>
+
+    <div class="card warn">
+      <h3>⚠️ Aviso de Contingência (importante)</h3>
+      <p>Se em alguma versão do VS Code o servidor MCP não conectar à sessão do Copilot Chat de primeira, <strong>não trave</strong>. Versões do Copilot Chat e do runtime <code class="inl">npx</code> mudam rápido, e o sintoma mais comum é o servidor aparecer como <em>"not connected"</em> logo após salvar o <code class="inl">mcp.json</code>.</p>
+      <p><strong>Plano B oficial da aula:</strong> registre o ocorrido em <code class="inl">DECISOES.md</code> (na raiz do repositório) e referencie-o no chat com <code class="inl">#DECISOES.md</code>. O Copilot Chat consegue ler o arquivo referenciado e manter o contexto mesmo sem o Memory MCP ativo — você conseguirá concluir <strong>todas</strong> as etapas sem perda de ritmo. Retome a depuração do MCP em casa.</p>
+      <p><strong>Checklist rápido de contingência:</strong> (1) recarregue a janela com <em>Ctrl+Shift+P → Developer: Reload Window</em>; (2) confirme o caminho do <code class="inl">MEMORY_FILE_PATH</code>; (3) rode <code class="inl">npx -y @modelcontextprotocol/server-memory</code> manualmente no terminal para ver o erro; (4) se persistir, siga com o <code class="inl">DECISOES.md</code>.</p>
+    </div>
+
+    <div class="card tip">
+      <h3>💡 Dica de produtividade</h3>
+      <p>Mantenha este guia aberto em uma janela do navegador e o VS Code na outra. Use a <strong>barra de progresso</strong> no topo para não perder o ritmo do cronograma — ela salva automaticamente no <code class="inl">localStorage</code>, então você pode fechar e reabrir a página sem perder o que já marcou.</p>
+    </div>
+  </section>
+
+  <!-- ============ CRONOGRAMA ============ -->
+  <section id="cronograma" class="anchor">
+    <span class="eyebrow">Navegação rápida</span>
+    <h2 class="cron-title">Tabela Resumo do Cronograma</h2>
+    <p>Clique em qualquer linha para saltar direto à etapa. Os horários servem de relógio de referência durante a aula — se a dupla estiver muito atrás, priorize concluir a Etapa 1 e pular direto para a 3, que é a de maior peso técnico.</p>
+
+    <div class="cron-scroll">
+      <table class="cron">
+        <thead>
+          <tr>
+            <th>Horário</th>
+            <th>Etapa</th>
+            <th>Duração</th>
+            <th>Ir para</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="hora">20h00 – 20h25</td>
+            <td class="etapa">Etapa 1: Configuração do <code class="inl">mcp.json</code> e Ativação do Memory MCP</td>
+            <td class="dur">25 min</td>
+            <td><a class="nav" href="#etapa1">↓ Etapa 1</a></td>
+          </tr>
+          <tr>
+            <td class="hora">20h25 – 20h50</td>
+            <td class="etapa">Etapa 2: Alimentando a Memória Persistente do Projeto</td>
+            <td class="dur">25 min</td>
+            <td><a class="nav" href="#etapa2">↓ Etapa 2</a></td>
+          </tr>
+          <tr class="pausa">
+            <td class="hora">20h50 – 21h00</td>
+            <td class="etapa">☕ Pausa Combinada</td>
+            <td class="dur">10 min</td>
+            <td><a class="nav" href="#pausa">↓ Pausa</a></td>
+          </tr>
+          <tr>
+            <td class="hora">21h00 – 21h35</td>
+            <td class="etapa">Etapa 3: Integração Prática: API Node/Express + Consulta Contextualizada</td>
+            <td class="dur">35 min</td>
+            <td><a class="nav" href="#etapa3">↓ Etapa 3</a></td>
+          </tr>
+          <tr>
+            <td class="hora">21h35 – 21h45</td>
+            <td class="etapa">Etapa 4: Auditoria de Segurança e Documentação para o GitHub</td>
+            <td class="dur">10 min</td>
+            <td><a class="nav" href="#etapa4">↓ Etapa 4</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ ETAPA 1 ============ -->
+  <section id="etapa1" class="anchor">
+    <div class="stage-band">
+      <div class="num">1</div>
+      <div class="meta">
+        <div class="t">Configuração do <code style="background:rgba(255,255,255,.18);padding:1px 6px;border-radius:5px">mcp.json</code> e Ativação do Memory MCP</div>
+        <div class="h">20h00 – 20h25 • 25 min</div>
+      </div>
+    </div>
+
+    <p><strong>Objetivo:</strong> configurar o servidor <code class="inl">@modelcontextprotocol/server-memory</code> no VS Code, apontando o arquivo de memória para <em>fora</em> da pasta <code class="inl">node_modules</code> — assim o cache do <code class="inl">npx</code> pode ser limpo sem apagar o que o agente já aprendeu sobre o seu projeto. Esta é a base de tudo: sem memória persistente, o agente "esquece" cada nova sessão e o Copiloto Corporativo vira só mais um chat genérico.</p>
+
+    <h3>Passo a passo</h3>
+    <ol>
+      <li>Na raiz do projeto no VS Code, crie a pasta <code class="inl">.vscode</code> e, dentro dela, o arquivo <code class="inl">.vscode/mcp.json</code>.</li>
+      <li>Cole o código abaixo ajustando <code class="inl">SeuUsuario</code> para o nome do seu usuário no sistema operacional (no Linux/Mac o caminho é diferente — veja o Código 1B).</li>
+      <li>Salve o arquivo e recarregue a janela do VS Code: <em>Ctrl+Shift+P → Developer: Reload Window</em>.</li>
+      <li>Abra o GitHub Copilot Chat e verifique se o servidor <em>memory</em> aparece conectado no seletor de ferramentas.</li>
+      <li>Use o prompt de teste (logo após os códigos) para validar que o agente consegue gravar e recuperar uma entidade.</li>
+    </ol>
+
+    <h4>Código 1 — <code class="inl">.vscode/mcp.json</code> (Windows)</h4>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">JSON</span>
+        <button class="copy-btn" type="button" data-copy-target="code1">Copiar</button>
+      </div>
+<pre class="code" id="code1">{
+  "servers": {
+    "memory": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory"
+      ],
+      "env": {
+        "MEMORY_FILE_PATH": "C:\\Users\\SeuUsuario\\memory.jsonl"
+      }
+    }
+  }
+}</pre>
+    </div>
+
+    <div class="card tip">
+      <h4>Por que o caminho fora do projeto?</h4>
+      <p>O <code class="inl">npx</code> baixa o pacote para um cache em <code class="inl">~/.npm/_npx</code> e o <code class="inl">node_modules</code> do projeto é apagado a cada <code class="inl">npm install</code> ou <code class="inl">git clean -fdx</code>. Se o <code class="inl">memory.jsonl</code> morar dentro do projeto, ele some junto. Colocando em <code class="inl">C:\Users\SeuUsuario\</code> (ou <code class="inl">~/.copilot-memory/</code> no Linux/Mac), a memória sobrevive a <em>qualquer</em> reset de dependências.</p>
+    </div>
+
+    <h4>Código 1B — Variante Linux / macOS</h4>
+    <p>Se você está em WSL, Linux ou Mac, ajuste o <code class="inl">env</code> para um caminho POSIX dentro do <em>home</em> do usuário:</p>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">JSON</span>
+        <button class="copy-btn" type="button" data-copy-target="code1b">Copiar</button>
+      </div>
+<pre class="code" id="code1b">{
+  "servers": {
+    "memory": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "env": {
+        "MEMORY_FILE_PATH": "/home/SEU_USUARIO/.copilot-memory/memory.jsonl"
+      }
+    }
+  }
+}</pre>
+    </div>
+
+    <h4>Prompt de teste — GitHub Copilot Chat</h4>
+    <p>Com o servidor conectado, cole o prompt abaixo no Copilot Chat. Se tudo estiver certo, o agente vai chamar a ferramenta <code class="inl">create_entities</code> e responder confirmando a gravação.</p>
+    <div class="prompt">
+      <div class="prompt-head">
+        <span class="tag">Prompt para o Copilot Chat</span>
+        <button class="copy-btn" type="button" data-copy-target="prompt1">Copiar</button>
+      </div>
+<pre id="prompt1">@workspace use a ferramenta memory do MCP para criar uma entidade chamada "ProjetoCopiloto" com observação "Aula 03 — configuração inicial do Memory MCP concluída". Em seguida, liste todas as entidades atualmente armazenadas na memória.</pre>
+    </div>
+
+    <div class="card warn">
+      <h4>Não conectou de primeira?</h4>
+      <p>Siga o <strong>Plano B</strong> do card de contexto: crie o <code class="inl">DECISOES.md</code> na raiz do repositório, referencie com <code class="inl">#DECISOES.md</code> no chat e siga para a Etapa 2. O fluxo da aula não depende exclusivamente do MCP funcionar — ele é um acelerador, não um bloqueador.</p>
+    </div>
+
+    <div class="checklist" data-stage="etapa1">
+      <p class="checklist-title">Checklist da Etapa 1</p>
+      <div class="check-item"><input type="checkbox" id="e1c1"><label for="e1c1">Pasta <code class="inl">.vscode</code> criada na raiz do projeto</label></div>
+      <div class="check-item"><input type="checkbox" id="e1c2"><label for="e1c2">Arquivo <code class="inl">.vscode/mcp.json</code> criado com o caminho de memória correto (Windows ou Linux/Mac)</label></div>
+      <div class="check-item"><input type="checkbox" id="e1c3"><label for="e1c3"><code class="inl">SeuUsuario</code> substituído pelo nome real do usuário no SO</label></div>
+      <div class="check-item"><input type="checkbox" id="e1c4"><label for="e1c4">Janela recarregada com <em>Developer: Reload Window</em></label></div>
+      <div class="check-item"><input type="checkbox" id="e1c5"><label for="e1c5">Servidor <em>memory</em> aparece como conectado no seletor de ferramentas do Copilot Chat</label></div>
+      <div class="check-item"><input type="checkbox" id="e1c6"><label for="e1c6">Prompt de teste executado e entidade "ProjetoCopiloto" confirmada na listagem</label></div>
+      <p class="check-stage-summary" data-summary="etapa1">0 de 6 itens concluídos nesta etapa</p>
+    </div>
+  </section>
+
+  <!-- ============ ETAPA 2 ============ -->
+  <section id="etapa2" class="anchor">
+    <div class="stage-band">
+      <div class="num">2</div>
+      <div class="meta">
+        <div class="t">Alimentando a Memória Persistente do Projeto</div>
+        <div class="h">20h25 – 20h50 • 25 min</div>
+      </div>
+    </div>
+
+    <p><strong>Objetivo:</strong> alimentar o agente com as decisões arquiteturais reais do TCC Copiloto Corporativo, de forma estruturada e reaproveitável. A memória MCP não é um "caderno livre" — ela funciona como um <em>grafo de entidades e relações</em>. Quanto mais estruturado o que você grava, mais útil fica a recuperação nas próximas sessões. Por isso vamos usar o <code class="inl">DECISOES.md</code> como fonte oficial e pedir ao agente que <em>espelhe</em> esse conteúdo na memória MCP.</p>
+
+    <h3>Passo a passo</h3>
+    <ol>
+      <li>Na raiz do repositório, crie o arquivo <code class="inl">DECISOES.md</code>. Ele será a fonte da verdade versionada (entra no Git) — a memória MCP é o índice rápido (não entra no Git).</li>
+      <li>Preencha o template do Código 2 com os dados reais da sua dupla: stack, modelo LLM, estratégia de RAG, restrições de segurança e acessibilidade.</li>
+      <li>No Copilot Chat, peça ao agente para <em>ler</em> o arquivo e <em>registrar</em> cada seção como entidades e relações no Memory MCP (Prompt 2).</li>
+      <li>Valide a persistência com uma consulta de "memória de longo prazo" (Prompt 2B). A resposta deve trazer dados do <code class="inl">DECISOES.md</code> mesmo sem você colar o arquivo novamente.</li>
+    </ol>
+
+    <h4>Código 2 — <code class="inl">DECISOES.md</code> (template estruturado)</h4>
+    <p>Substitua os campos entre colchetes pelos dados reais do seu Copiloto Corporativo. Cada seção vira um cluster de entidades no grafo de memória.</p>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">Markdown</span>
+        <button class="copy-btn" type="button" data-copy-target="code2">Copiar</button>
+      </div>
+<pre class="code" id="code2"># DECISOES.md — Copiloto Corporativo (TCC)
+
+> Fonte oficial de decisões arquiteturais. O agente deve espelhar este
+> conteúdo na memória MCP e consultá-lo antes de sugerir mudanças.
+
+## 1. Identificação
+- **Projeto:** [nome do copiloto corporativo]
+- **Dupla:** [aluno A] — [aluno B]
+- **Data:** 2026-12-08 (Aula 03)
+- **Entrega TCC:** 2027-01-31
+
+## 2. Stack técnica
+- **Frontend:** [ex.: React 18 + Vite]
+- **Backend:** [ex.: Node.js 20 + Express 4]
+- **Persistência:** [ex.: PostgreSQL + pgvector]
+- **Orquestração LLM:** [ex.: LangChain.js]
+
+## 3. Modelo LLM e prompts
+- **Modelo principal:** [ex.: GLM-4.6 / gpt-4o-mini]
+- **Temperatura:** [ex.: 0.2 — respostas factuais]
+- **Política de prompt:** system prompt fixo por persona corporativa
+
+## 4. Estratégia de RAG
+- **Fontes:** [ex.: manuais internos em PDF, base de tickets]
+- **Chunking:** [ex.: 512 tokens, overlap 64]
+- **Top-k:** [ex.: 5]
+- **Re-ranking:** [ex.: sem re-ranker na v1]
+
+## 5. Segurança
+- **Segredos:** somente via .env (NUNCA commitados)
+- **PII:** filtro de mascaramento antes de enviar ao LLM
+- **Rate-limit:** [ex.: 30 req/min por usuário]
+
+## 6. Acessibilidade
+- **Contraste:** WCAG AA mínimo
+- **Navegação por teclado:** obrigatória em todas as telas
+- **ARIA:** labels em componentes customizados</pre>
+    </div>
+
+    <h4>Prompt 2 — Registrar decisões na memória MCP</h4>
+    <div class="prompt">
+      <div class="prompt-head">
+        <span class="tag">Prompt para o Copilot Chat</span>
+        <button class="copy-btn" type="button" data-copy-target="prompt2">Copiar</button>
+      </div>
+<pre id="prompt2">#DECISOES.md Leia o arquivo acima e, usando a ferramenta memory do MCP:
+1. Crie uma entidade "Projeto:[nome]" com observação resumida da stack.
+2. Para cada seção (2 a 6), crie uma entidade filha (ex.: "Stack:[nome]", "LLM:[modelo]", "RAG:[estratégia]", "Seguranca:[politica]", "Acessibilidade:[padrao]").
+3. Crie relações do tipo "Projeto:[nome] usa Stack:[nome]" ligando todas as entidades filhas ao projeto.
+4. Ao final, liste o grafo de entidades e relações para eu confirmar.</pre>
+    </div>
+
+    <h4>Prompt 2B — Validar memória de longo prazo</h4>
+    <p>Reinicie o chat (limpe o histórico) e faça a pergunta abaixo <strong>sem</strong> anexar o <code class="inl">DECISOES.md</code> novamente. Se a memória MCP funcionou, a resposta virá do grafo.</p>
+    <div class="prompt">
+      <div class="prompt-head">
+        <span class="tag">Prompt para o Copilot Chat</span>
+        <button class="copy-btn" type="button" data-copy-target="prompt2b">Copiar</button>
+      </div>
+<pre id="prompt2b">Pergunta de validação: sem reanexar nenhum arquivo, recupere da memória MCP qual modelo LLM e qual estratégia de chunking definimos para o Copiloto Corporativo. Cite a fonte da entidade.</pre>
+    </div>
+
+    <div class="card tip">
+      <h4>Exemplo do que deve aparecer no <code class="inl">memory.jsonl</code></h4>
+      <p>O Memory MCP grava cada entidade como uma linha JSON. Abaixo um exemplo do conteúdo esperado após o Prompt 2 rodar com sucesso — você pode abrir o arquivo no caminho do <code class="inl">MEMORY_FILE_PATH</code> para inspecionar.</p>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="lang">JSONL</span>
+          <button class="copy-btn" type="button" data-copy-target="code2b">Copiar</button>
+        </div>
+<pre class="code" id="code2b">{"type":"entity","name":"Projeto:CopilotoRH","entityType":"projeto","observations":["stack Node 20 + Express + pgvector"]}
+{"type":"entity","name":"LLM:GLM-4.6","entityType":"modelo","observations":["temperatura 0.2","system prompt fixo por persona"]}
+{"type":"relation","from":"Projeto:CopilotoRH","to":"LLM:GLM-4.6","relationType":"usa"}</pre>
+      </div>
+    </div>
+
+    <div class="checklist" data-stage="etapa2">
+      <p class="checklist-title">Checklist da Etapa 2</p>
+      <div class="check-item"><input type="checkbox" id="e2c1"><label for="e2c1">Arquivo <code class="inl">DECISOES.md</code> criado na raiz do repositório</label></div>
+      <div class="check-item"><input type="checkbox" id="e2c2"><label for="e2c2">Template preenchido com os dados reais da dupla (stack, LLM, RAG, segurança, acessibilidade)</label></div>
+      <div class="check-item"><input type="checkbox" id="e2c3"><label for="e2c3">Prompt 2 executado e grafo de entidades retornado pelo agente</label></div>
+      <div class="check-item"><input type="checkbox" id="e2c4"><label for="e2c4">Prompt 2B executado em chat novo (sem anexar o arquivo) e resposta veio da memória</label></div>
+      <div class="check-item"><input type="checkbox" id="e2c5"><label for="e2c5">Arquivo <code class="inl">memory.jsonl</code> inspecionado e contém pelo menos 3 entidades + 1 relação</label></div>
+      <div class="check-item"><input type="checkbox" id="e2c6"><label for="e2c6"><code class="inl">DECISOES.md</code> adicionado ao Git (<code class="inl">git add DECISOES.md</code>) — memória MCP <strong>não</strong> entra no Git</label></div>
+      <p class="check-stage-summary" data-summary="etapa2">0 de 6 itens concluídos nesta etapa</p>
+    </div>
+  </section>
+
+  <!-- ============ PAUSA ============ -->
+  <section id="pausa" class="anchor">
+    <div class="stage-band pausa">
+      <div class="num">☕</div>
+      <div class="meta">
+        <div class="t">Pausa Combinada</div>
+        <div class="h">20h50 – 21h00 • 10 min</div>
+      </div>
+    </div>
+    <div class="card warn">
+      <h3>10 minutos para respirar</h3>
+      <p>Levante, beba água, converse com a dupla sobre o que funcionou e o que travou nas Etapas 1 e 2. A Etapa 3 exige o VS Code, o terminal e o Copilot Chat sincronizados — aproveite a pausa para já deixar o terminal aberto na pasta do projeto e o <code class="inl">node -v</code> confirmado na versão 18 ou superior.</p>
+      <p>Se o Memory MCP <em>não</em> conectou, este é o momento de acionar o Plano B: <code class="inl">DECISOES.md</code> já está pronto da Etapa 2, então basta referenciar <code class="inl">#DECISOES.md</code> no chat para seguir na Etapa 3 sem perda de contexto.</p>
+    </div>
+  </section>
+
+  <!-- ============ ETAPA 3 ============ -->
+  <section id="etapa3" class="anchor">
+    <div class="stage-band">
+      <div class="num">3</div>
+      <div class="meta">
+        <div class="t">Integração Prática: API Node/Express + Consulta Contextualizada</div>
+        <div class="h">21h00 – 21h35 • 35 min</div>
+      </div>
+    </div>
+
+    <p><strong>Objetivo:</strong> construir uma API Express mínima que expõe as decisões do projeto como endpoints REST, e fazer o agente do Copilot Chat <em>consultar essa API</em> para responder perguntas contextualizadas. Essa é a etapa que mais aproxima o laboratório do TCC real: o Copiloto Corporativo final terá um backend parecido com este, e o agente precisará combiná-lo com a memória MCP para responder "o que decidimos sobre X" sem inventar.</p>
+
+    <h3>Passo a passo</h3>
+    <ol>
+      <li>Na raiz do projeto, inicialize o Node (se ainda não fez): <code class="inl">npm init -y</code>.</li>
+      <li>Instale o Express: <code class="inl">npm install express</code>.</li>
+      <li>Crie o <code class="inl">server.js</code> do Código 3 e levante o servidor com <code class="inl">node server.js</code>.</li>
+      <li>Teste os endpoints com <code class="inl">curl</code> (Código 3B) e confirme o JSON retornado.</li>
+      <li>No Copilot Chat, peça ao agente para combinar a memória MCP (Etapa 2) com uma consulta HTTP à API local (Prompt 3).</li>
+      <li>Valide que a resposta final traz <em>ambas</em> as fontes: a decisão registrada e o dado vivo da API.</li>
+    </ol>
+
+    <h4>Código 3 — <code class="inl">package.json</code> (dependências mínimas)</h4>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">JSON</span>
+        <button class="copy-btn" type="button" data-copy-target="code3a">Copiar</button>
+      </div>
+<pre class="code" id="code3a">{
+  "name": "copiloto-corporativo-api",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}</pre>
+    </div>
+
+    <h4>Código 3B — <code class="inl">server.js</code> (Express com base em decisões)</h4>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">JavaScript</span>
+        <button class="copy-btn" type="button" data-copy-target="code3b">Copiar</button>
+      </div>
+<pre class="code" id="code3b">import express from "express";
+
+const app = express();
+const PORT = 3001;
+
+app.use(express.json());
+
+// Base de conhecimento em memória (vira PostgreSQL no TCC final)
+const decisoes = [
+  { id: 1, area: "LLM", titulo: "Modelo principal", valor: "GLM-4.6", rationale: "custo/benefício em PT-BR" },
+  { id: 2, area: "RAG", titulo: "Chunking", valor: "512 tokens / overlap 64", rationale: "equilíbrio contexto vs latência" },
+  { id: 3, area: "Seguranca", titulo: "Rate-limit", valor: "30 req/min por usuario", rationale: "evitar abuso e estouro de cota" },
+  { id: 4, area: "Acessibilidade", titulo: "Contraste", valor: "WCAG AA", rationale: "conformidade corporativa" }
+];
+
+// Healthcheck — útil para o agente confirmar que a API está no ar
+app.get("/health", (_req, res) => res.json({ status: "ok", ts: Date.now() }));
+
+// Lista todas as decisões
+app.get("/decisoes", (_req, res) => res.json(decisoes));
+
+// Busca por área (LLM, RAG, Seguranca, Acessibilidade)
+app.get("/decisoes/:area", (req, res) => {
+  const area = req.params.area.toLowerCase();
+  const hits = decisoes.filter(d => d.area.toLowerCase() === area);
+  if (hits.length === 0) return res.status(404).json({ erro: `Sem decisoes para area: ${area}` });
+  res.json(hits);
+});
+
+app.listen(PORT, () => console.log(`API Copiloto rodando em http://localhost:${PORT}`));</pre>
+    </div>
+
+    <h4>Código 3C — Testes com <code class="inl">curl</code></h4>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">HTTP / Shell</span>
+        <button class="copy-btn" type="button" data-copy-target="code3c">Copiar</button>
+      </div>
+<pre class="code" id="code3c"># Healthcheck
+curl http://localhost:3001/health
+
+# Todas as decisões
+curl http://localhost:3001/decisoes
+
+# Decisões de uma área específica
+curl http://localhost:3001/decisoes/LLM</pre>
+    </div>
+
+    <h4>Prompt 3 — Consulta contextualizada (memória + API)</h4>
+    <p>O coração da etapa: peça ao agente para combinar as duas fontes. Ele deve (a) consultar a memória MCP para saber o <em>que</em> decidimos, e (b) chamar a API local para trazer o dado vivo com o <em>rationale</em>.</p>
+    <div class="prompt">
+      <div class="prompt-head">
+        <span class="tag">Prompt para o Copilot Chat</span>
+        <button class="copy-btn" type="button" data-copy-target="prompt3">Copiar</button>
+      </div>
+<pre id="prompt3">Combine duas fontes para responder à pergunta do usuário:
+1. Memória MCP: recupere qual estratégia de RAG decidimos para o projeto.
+2. API local: faça uma requisição GET http://localhost:3001/decisoes/RAG e traga o campo "valor" e o "rationale".
+
+Pergunta do usuário: "Por que escolhemos esse chunking e quais os riscos se aumentarmos o tamanho?"
+Monte a resposta em 3 parágrafos: (a) decisão registrada, (b) rationale da API, (c) recomendação técnica baseada nos dois.</pre>
+    </div>
+
+    <div class="card tip">
+      <h4>Como o agente chega na API?</h4>
+      <p>O Copilot Chat pode chamar <code class="inl">curl</code> via terminal integrado (permissão de ferramentas) ou usar um servidor MCP HTTP <code class="inl">@modelcontextprotocol/server-fetch</code>. Para a aula, a via mais simples é o agente usar o terminal — basta responder "Sim" quando ele pedir permissão para rodar o <code class="inl">curl</code>. Documente no <code class="inl">DECISOES.md</code> qual via sua dupla adotou.</p>
+    </div>
+
+    <div class="checklist" data-stage="etapa3">
+      <p class="checklist-title">Checklist da Etapa 3</p>
+      <div class="check-item"><input type="checkbox" id="e3c1"><label for="e3c1"><code class="inl">npm init -y</code> e <code class="inl">npm install express</code> rodados sem erro</label></div>
+      <div class="check-item"><input type="checkbox" id="e3c2"><label for="e3c2"><code class="inl">server.js</code> criado e servidor no ar em <code class="inl">http://localhost:3001</code></label></div>
+      <div class="check-item"><input type="checkbox" id="e3c3"><label for="e3c3">Endpoint <code class="inl">/health</code> retorna <code class="inl">{"status":"ok"}</code> via curl</label></div>
+      <div class="check-item"><input type="checkbox" id="e3c4"><label for="e3c4">Endpoint <code class="inl">/decisoes/:area</code> retorna o JSON esperado (testado com <code class="inl">/decisoes/LLM</code>)</label></div>
+      <div class="check-item"><input type="checkbox" id="e3c5"><label for="e3c5">Prompt 3 executado e resposta final cita <strong>ambas</strong> as fontes (memória MCP + API local)</label></div>
+      <div class="check-item"><input type="checkbox" id="e3c6"><label for="e3c6">Via de acesso à API documentada no <code class="inl">DECISOES.md</code> (terminal curl ou server-fetch)</label></div>
+      <p class="check-stage-summary" data-summary="etapa3">0 de 6 itens concluídos nesta etapa</p>
+    </div>
+  </section>
+
+  <!-- ============ ETAPA 4 ============ -->
+  <section id="etapa4" class="anchor">
+    <div class="stage-band">
+      <div class="num">4</div>
+      <div class="meta">
+        <div class="t">Auditoria de Segurança e Documentação para o GitHub</div>
+        <div class="h">21h35 – 21h45 • 10 min</div>
+      </div>
+    </div>
+
+    <p><strong>Objetivo:</strong> garantir que o repositório que vai para o GitHub (e para a banca do TCC) não expõe segredos e está documentado o suficiente para outra pessoa rodar localmente. Esta etapa é curta mas <em>indispensável</em>: um <code class="inl">.env</code> vazado num commit pode invalidar uma chave de API corporativa — e a banca avalia justamente essa maturidade de engenharia.</p>
+
+    <h3>Passo a passo</h3>
+    <ol>
+      <li>Rode o scanner de segredos do Código 4 e revise qualquer "hit" antes de commitar.</li>
+      <li>Confirme o <code class="inl">.gitignore</code> cobre <code class="inl">node_modules</code>, <code class="inl">.env</code> e o <code class="inl">memory.jsonl</code>.</li>
+      <li>Crie o <code class="inl">.env.example</code> com as variáveis esperadas (sem valores reais).</li>
+      <li>Adicione <code class="inl">SECURITY.md</code> e atualize o <code class="inl">README.md</code> com a seção MCP.</li>
+      <li>Faça o commit final e o push para o repositório do TCC.</li>
+    </ol>
+
+    <h4>Código 4 — Scanner rápido de segredos</h4>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">Shell</span>
+        <button class="copy-btn" type="button" data-copy-target="code4">Copiar</button>
+      </div>
+<pre class="code" id="code4"># Procura por padrões comuns de vazamento em código já escrito
+grep -rnE "(sk-[a-zA-Z0-9]{20,}|Bearer [a-zA-Z0-9]{16,}|password\s*=\s*['\"][^'\"]+)" \
+  --include="*.js" --include="*.json" --include="*.ts" . \
+  | grep -v node_modules \
+  || echo "Nenhum segredo aparente encontrado. Bom sinal!"
+
+# Lista arquivos que NUNCA devem ser commitados
+git status --porcelain | grep -E "\.env$|memory\.jsonl" \
+  && echo "ATENCAO: arquivo sensivel na area de stage!" \
+  || echo "Area de stage limpa de arquivos sensíveis."</pre>
+    </div>
+
+    <h4>Código 4B — <code class="inl">.gitignore</code> (essencial)</h4>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">Gitignore</span>
+        <button class="copy-btn" type="button" data-copy-target="code4b">Copiar</button>
+      </div>
+<pre class="code" id="code4b"># Dependências
+node_modules/
+
+# Segredos — NUNCA commitar
+.env
+.env.local
+*.pem
+*.key
+
+# Memória MCP (vive fora do projeto, mas por segurança)
+memory.jsonl
+
+# Logs e builds
+*.log
+dist/
+build/
+
+# SO / editor
+.DS_Store
+.vscode/*.local</pre>
+    </div>
+
+    <h4>Código 4C — <code class="inl">.env.example</code> (modelo sem valores)</h4>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">Env</span>
+        <button class="copy-btn" type="button" data-copy-target="code4c">Copiar</button>
+      </div>
+<pre class="code" id="code4c"># Copie para .env e preencha com valores reais (que NÃO entram no Git)
+LLM_API_KEY=
+LLM_MODEL=glm-4.6
+LLM_TEMPERATURE=0.2
+API_PORT=3001
+DATABASE_URL=postgresql://usuario:senha@localhost:5432/copiloto</pre>
+    </div>
+
+    <h4>Código 4D — <code class="inl">SECURITY.md</code></h4>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">Markdown</span>
+        <button class="copy-btn" type="button" data-copy-target="code4d">Copiar</button>
+      </div>
+<pre class="code" id="code4d"># Política de Segurança — Copiloto Corporativo
+
+## Reportar vulnerabilidade
+Abra uma issue privada pelo canal da disciplina. Não abra issue pública.
+
+## Práticas obrigatórias
+- Segredos somente via variáveis de ambiente (.env ignorado pelo Git).
+- Filtro de PII aplicado antes de qualquer chamada ao LLM.
+- Rate-limit de 30 req/min por usuário aplicado no middleware do Express.
+- Logs nunca registram o payload completo enviado ao modelo.
+
+## Histórico de auditorias
+- 2026-12-08 — Aula 03: auditoria de segredos via grep concluída sem hits.</pre>
+    </div>
+
+    <h4>Código 4E — Seção a adicionar no <code class="inl">README.md</code></h4>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">Markdown</span>
+        <button class="copy-btn" type="button" data-copy-target="code4e">Copiar</button>
+      </div>
+<pre class="code" id="code4e">## Como ativar o Memory MCP no VS Code
+
+1. Crie `.vscode/mcp.json` apontando `MEMORY_FILE_PATH` para fora do projeto.
+2. Recarregue a janela: Ctrl+Shift+P → Developer: Reload Window.
+3. No Copilot Chat, confirme o servidor `memory` conectado.
+4. Alimente a memória a partir do `DECISOES.md` (ver prompt na Aula 03).
+
+> Se o MCP não conectar, use `#DECISOES.md` no chat como fallback de contexto.</pre>
+    </div>
+
+    <h4>Código 4F — Commit e push finais</h4>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="lang">Git</span>
+        <button class="copy-btn" type="button" data-copy-target="code4f">Copiar</button>
+      </div>
+<pre class="code" id="code4f">git add DECISOES.md .vscode/mcp.json server.js package.json package-lock.json \
+        .gitignore .env.example SECURITY.md README.md
+git commit -m "feat(mcp): memory MCP + API Express + auditoria de seguranca (Aula 03)"
+git push origin main</pre>
+    </div>
+
+    <div class="card warn">
+      <h4>Checklist da banca antes do push</h4>
+      <p>Antes de apertar <code class="inl">git push</code>, confirme três coisas: (1) o <code class="inl">.env</code> real <strong>não</strong> está na lista do <code class="inl">git status</code>; (2) o <code class="inl">memory.jsonl</code> também não está (ele vive fora do projeto); (3) o <code class="inl">DECISOES.md</code> está na lista — sem ele, a banca não consegue reproduzir o contexto do agente.</p>
+    </div>
+
+    <div class="checklist" data-stage="etapa4">
+      <p class="checklist-title">Checklist da Etapa 4</p>
+      <div class="check-item"><input type="checkbox" id="e4c1"><label for="e4c1">Scanner de segredos do Código 4 rodado e revisado (sem hits críticos)</label></div>
+      <div class="check-item"><input type="checkbox" id="e4c2"><label for="e4c2"><code class="inl">.gitignore</code> cobre <code class="inl">node_modules</code>, <code class="inl">.env</code> e <code class="inl">memory.jsonl</code></label></div>
+      <div class="check-item"><input type="checkbox" id="e4c3"><label for="e4c3"><code class="inl">.env.example</code> criado com variáveis sem valores reais</label></div>
+      <div class="check-item"><input type="checkbox" id="e4c4"><label for="e4c4"><code class="inl">SECURITY.md</code> criado e <code class="inl">README.md</code> atualizado com a seção MCP</label></div>
+      <div class="check-item"><input type="checkbox" id="e4c5"><label for="e4c5">Commit final feito com mensagem descritiva (feat(mcp): ...)</label></div>
+      <div class="check-item"><input type="checkbox" id="e4c6"><label for="e4c6">Push para o repositório do TCC concluído — link do commit salvo para a entrega de 31/01</label></div>
+      <p class="check-stage-summary" data-summary="etapa4">0 de 6 itens concluídos nesta etapa</p>
+    </div>
+  </section>
+
+  <!-- ============ ENCERRAMENTO ============ -->
+  <section id="encerramento" class="anchor">
+    <span class="eyebrow">Fim da aula — 21h45</span>
+    <h2>O que levar para o TCC</h2>
+    <p>Você sai desta aula com três artefatos concretos que entram diretamente no Copiloto Corporativo: o <code class="inl">.vscode/mcp.json</code> (memória persistente), o <code class="inl">DECISOES.md</code> (fonte versionada de decisões) e a API Express mínima (base do backend do TCC). Juntos, eles materializam o que diferencia um copiloto corporativo de um chat genérico: <em>memória entre sessões</em> e <em>consulta contextualizada a dados do projeto</em>.</p>
+    <p>Para a entrega de <strong>31 de janeiro</strong>, a evolução natural é trocar a base em memória do <code class="inl">server.js</code> por um PostgreSQL com <code class="inl">pgvector</code>, adicionar um servidor MCP de fetch para o agente chamar a API sem depender do terminal, e ampliar o <code class="inl">DECISOES.md</code> com as decisões de UX e governance que surgirem. O esqueleto de hoje é a fundação.</p>
+
+    <div class="note-list">
+      <div class="item"><b>Memória MCP</b><br>Arquivo <code class="inl">memory.jsonl</code> fora do projeto, sobrevive a <code class="inl">npm install</code> e <code class="inl">git clean</code>.</div>
+      <div class="item"><b>DECISOES.md</b><br>Versionado no Git. Fonte oficial que a banca consulta para entender o agente.</div>
+      <div class="item"><b>API Express</b><br>Base do backend do TCC. Endpoints REST consultáveis pelo Copilot Chat.</div>
+      <div class="item"><b>Auditoria</b><br>Segredos fora do Git, <code class="inl">SECURITY.md</code> e README com seção MCP.</div>
+    </div>
+
+    <div class="card context" style="margin-top:18px">
+      <h3>Próximos passos sugeridos (para casa)</h3>
+      <ul>
+        <li>Se o MCP não conectou na aula, depure em casa com <code class="inl">npx -y @modelcontextprotocol/server-memory</code> manual e observe o erro no terminal.</li>
+        <li>Adicione um quarto servidor MCP — <code class="inl">@modelcontextprotocol/server-fetch</code> — para o agente chamar a API Express sem <code class="inl">curl</code>.</li>
+        <li>Migre o array <code class="inl">decisoes</code> do <code class="inl">server.js</code> para uma tabela real antes da entrega de 31/01.</li>
+        <li>Documente no <code class="inl">DECISOES.md</code> cada nova decisão técnica daqui ao TCC — vira hábito e alimenta o grafo de memória.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <strong>Guia Prático — Aula 03</strong>
+    <span>IA Generativa Aplicada ao Desenvolvimento • Mão na Massa: Agente com Memória e Contexto Corporativo (MCP)</span>
+    <span style="opacity:.7">105 min • 20h00–21h45 • Entrega TCC: 31 de janeiro</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "guia-mcp-progresso-v1";
+
+  /* ---------- Botões "Copiar" ---------- */
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    // Fallback legado para navegadores sem Clipboard API
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); resolve(); }
+      catch (e) { reject(e); }
+      finally { document.body.removeChild(ta); }
+    });
+  }
+
+  function bindCopyButtons() {
+    var btns = document.querySelectorAll(".copy-btn");
+    btns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var targetId = btn.getAttribute("data-copy-target");
+        var target = targetId ? document.getElementById(targetId) : null;
+        if (!target) return;
+        var text = target.innerText;
+        copyToClipboard(text).then(function () {
+          var original = btn.textContent;
+          btn.textContent = "Copiado! ✓";
+          btn.classList.add("copied");
+          setTimeout(function () {
+            btn.textContent = original;
+            btn.classList.remove("copied");
+          }, 1800);
+        }).catch(function () {
+          btn.textContent = "Erro ao copiar";
+          setTimeout(function () { btn.textContent = "Copiar"; }, 1800);
+        });
+      });
+    });
+  }
+
+  /* ---------- Estado salvo em localStorage ---------- */
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function saveState(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { /* armazenamento indisponível — segue sem persistir */ }
+  }
+
+  /* ---------- Progresso ---------- */
+  function getAllCheckboxes() {
+    return Array.prototype.slice.call(
+      document.querySelectorAll(".checklist input[type=checkbox]")
+    );
+  }
+  function getStageCheckboxes(stageEl) {
+    return Array.prototype.slice.call(
+      stageEl.querySelectorAll("input[type=checkbox]")
+    );
+  }
+
+  function updateGlobalProgress() {
+    var all = getAllCheckboxes();
+    var total = all.length;
+    var done = all.filter(function (c) { return c.checked; }).length;
+    var pct = total ? Math.round((done / total) * 100) : 0;
+
+    var fill = document.getElementById("progFill");
+    var pctEl = document.getElementById("progPct");
+    var txtEl = document.getElementById("progText");
+    if (fill) fill.style.width = pct + "%";
+    if (pctEl) pctEl.textContent = pct + "%";
+    if (txtEl) txtEl.textContent = done + " de " + total + " tarefas concluídas";
+  }
+
+  function updateStageSummary(stageEl) {
+    var boxes = getStageCheckboxes(stageEl);
+    var done = boxes.filter(function (c) { return c.checked; }).length;
+    var sum = stageEl.querySelector("[data-summary]");
+    if (sum) sum.textContent = done + " de " + boxes.length + " itens concluídos nesta etapa";
+  }
+
+  /* ---------- Bind checkboxes ---------- */
+  function bindCheckboxes() {
+    var state = loadState();
+    var all = getAllCheckboxes();
+    all.forEach(function (cb) {
+      // Restaura estado salvo
+      if (state[cb.id] === true) cb.checked = true;
+      cb.addEventListener("change", function () {
+        var s = loadState();
+        s[cb.id] = cb.checked;
+        saveState(s);
+        updateGlobalProgress();
+        var stageEl = cb.closest("[data-stage]");
+        if (stageEl) updateStageSummary(stageEl);
+      });
+    });
+
+    // Sincroniza resumos por etapa na carga inicial
+    document.querySelectorAll(".checklist[data-stage]").forEach(function (stageEl) {
+      updateStageSummary(stageEl);
+    });
+    updateGlobalProgress();
+  }
+
+  /* ---------- Reset ---------- */
+  function bindReset() {
+    var btn = document.getElementById("btnReset");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var ok = window.confirm(
+        "Resetar todo o progresso? Todos os checkboxes marcados serão desmarcados e o salvamento local será apagado."
+      );
+      if (!ok) return;
+      getAllCheckboxes().forEach(function (cb) { cb.checked = false; });
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      document.querySelectorAll(".checklist[data-stage]").forEach(function (stageEl) {
+        updateStageSummary(stageEl);
+      });
+      updateGlobalProgress();
+      // Feedback visual no próprio botão
+      var original = btn.textContent;
+      btn.textContent = "✓ Progresso resetado";
+      setTimeout(function () { btn.textContent = original; }, 1800);
+    });
+  }
+
+  /* ---------- Smooth scroll + highlight ativo na tabela ---------- */
+  function bindNavHighlight() {
+    var navLinks = document.querySelectorAll("table.cron a.nav");
+    navLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        var row = link.closest("tr");
+        if (!row) return;
+        document.querySelectorAll("table.cron tbody tr").forEach(function (r) {
+          r.style.transition = "background .15s";
+        });
+        row.style.background = "#dbeafe";
+        setTimeout(function () { row.style.background = ""; }, 1200);
+      });
+    });
+  }
+
+  /* ---------- Init ---------- */
+  document.addEventListener("DOMContentLoaded", function () {
+    bindCopyButtons();
+    bindCheckboxes();
+    bindReset();
+    bindNavHighlight();
+  });
+})();
+</script>
+</body>
+</html>
